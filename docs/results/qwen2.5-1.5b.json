@@ -1,0 +1,337 @@
+{
+  "split" : "holdout",
+  "implementation" : "qwen2.5:1.5b",
+  "scores" : {
+    "cases" : 40,
+    "failedCalls" : 0,
+    "macroF1" : 0.4305194805194805,
+    "exactRunbooks" : 16,
+    "actionable" : 32,
+    "wrongRunbooks" : 16,
+    "abstainedOnActionable" : 0,
+    "correctReviews" : 0,
+    "reviewCases" : 8,
+    "p95Millis" : 2998.307
+  },
+  "predictions" : [ {
+    "id" : "holdout-01",
+    "expected" : "QUEUE_BACKLOG",
+    "decision" : {
+      "runbook" : "QUEUE_BACKLOG",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 2081454
+  }, {
+    "id" : "holdout-02",
+    "expected" : "DB_POOL",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1927323
+  }, {
+    "id" : "holdout-03",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1726443
+  }, {
+    "id" : "holdout-04",
+    "expected" : "BAD_RELEASE",
+    "decision" : {
+      "runbook" : "RATE_LIMIT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1778533
+  }, {
+    "id" : "holdout-05",
+    "expected" : "RATE_LIMIT",
+    "decision" : {
+      "runbook" : "UPSTREAM_TIMEOUT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1683073
+  }, {
+    "id" : "holdout-06",
+    "expected" : "DB_LOCKS",
+    "decision" : {
+      "runbook" : "DB_LOCKS",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1633745
+  }, {
+    "id" : "holdout-07",
+    "expected" : "UPSTREAM_TIMEOUT",
+    "decision" : {
+      "runbook" : "UPSTREAM_TIMEOUT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1867716
+  }, {
+    "id" : "holdout-08",
+    "expected" : "DEAD_LETTER",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1596039
+  }, {
+    "id" : "holdout-09",
+    "expected" : "CONFIG_DRIFT",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1504870
+  }, {
+    "id" : "holdout-10",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "RATE_LIMIT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1212914
+  }, {
+    "id" : "holdout-11",
+    "expected" : "DB_POOL",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1602262
+  }, {
+    "id" : "holdout-12",
+    "expected" : "BAD_RELEASE",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1821670
+  }, {
+    "id" : "holdout-13",
+    "expected" : "UPSTREAM_TIMEOUT",
+    "decision" : {
+      "runbook" : "UPSTREAM_TIMEOUT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1696336
+  }, {
+    "id" : "holdout-14",
+    "expected" : "QUEUE_BACKLOG",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1971832
+  }, {
+    "id" : "holdout-15",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_LOCKS",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1996966
+  }, {
+    "id" : "holdout-16",
+    "expected" : "DEAD_LETTER",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1521099
+  }, {
+    "id" : "holdout-17",
+    "expected" : "CONFIG_DRIFT",
+    "decision" : {
+      "runbook" : "CONFIG_DRIFT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1213724
+  }, {
+    "id" : "holdout-18",
+    "expected" : "DB_LOCKS",
+    "decision" : {
+      "runbook" : "DB_LOCKS",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1772639
+  }, {
+    "id" : "holdout-19",
+    "expected" : "RATE_LIMIT",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1605556
+  }, {
+    "id" : "holdout-20",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1217868
+  }, {
+    "id" : "holdout-21",
+    "expected" : "BAD_RELEASE",
+    "decision" : {
+      "runbook" : "BAD_RELEASE",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1482581
+  }, {
+    "id" : "holdout-22",
+    "expected" : "DEAD_LETTER",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1513210
+  }, {
+    "id" : "holdout-23",
+    "expected" : "DB_POOL",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1873840
+  }, {
+    "id" : "holdout-24",
+    "expected" : "CONFIG_DRIFT",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1607849
+  }, {
+    "id" : "holdout-25",
+    "expected" : "RATE_LIMIT",
+    "decision" : {
+      "runbook" : "RATE_LIMIT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1615701
+  }, {
+    "id" : "holdout-26",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1579340
+  }, {
+    "id" : "holdout-27",
+    "expected" : "UPSTREAM_TIMEOUT",
+    "decision" : {
+      "runbook" : "UPSTREAM_TIMEOUT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 2125431
+  }, {
+    "id" : "holdout-28",
+    "expected" : "DB_LOCKS",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1483378
+  }, {
+    "id" : "holdout-29",
+    "expected" : "QUEUE_BACKLOG",
+    "decision" : {
+      "runbook" : "QUEUE_BACKLOG",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1723907
+  }, {
+    "id" : "holdout-30",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 2059787
+  }, {
+    "id" : "holdout-31",
+    "expected" : "DEAD_LETTER",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 3243173
+  }, {
+    "id" : "holdout-32",
+    "expected" : "QUEUE_BACKLOG",
+    "decision" : {
+      "runbook" : "QUEUE_BACKLOG",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 4475396
+  }, {
+    "id" : "holdout-33",
+    "expected" : "DB_LOCKS",
+    "decision" : {
+      "runbook" : "DB_LOCKS",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 2199280
+  }, {
+    "id" : "holdout-34",
+    "expected" : "RATE_LIMIT",
+    "decision" : {
+      "runbook" : "UPSTREAM_TIMEOUT",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 2998307
+  }, {
+    "id" : "holdout-35",
+    "expected" : "CONFIG_DRIFT",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1380837
+  }, {
+    "id" : "holdout-36",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1442090
+  }, {
+    "id" : "holdout-37",
+    "expected" : "DB_POOL",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1793887
+  }, {
+    "id" : "holdout-38",
+    "expected" : "BAD_RELEASE",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1666926
+  }, {
+    "id" : "holdout-39",
+    "expected" : "UPSTREAM_TIMEOUT",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1418597
+  }, {
+    "id" : "holdout-40",
+    "expected" : "REVIEW",
+    "decision" : {
+      "runbook" : "DB_POOL",
+      "reason" : "SUGGESTED"
+    },
+    "micros" : 1503993
+  } ]
+}

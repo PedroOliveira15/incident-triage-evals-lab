@@ -1,0 +1,10 @@
+{"id":"dev-01","summary":"Checkout is out of connections. The connection pool reports zero idle sessions.","expected":"DB_POOL"}
+{"id":"dev-02","summary":"Updates are stuck in a lock wait on the customer row.","expected":"DB_LOCKS"}
+{"id":"dev-03","summary":"The queue backlog keeps rising while ingestion outpaces consumption.","expected":"QUEUE_BACKLOG"}
+{"id":"dev-04","summary":"Two malformed records are in the DLQ after repeated delivery failures.","expected":"DEAD_LETTER"}
+{"id":"dev-05","summary":"Payment gateway timeout from the external provider during authorization.","expected":"UPSTREAM_TIMEOUT"}
+{"id":"dev-06","summary":"The carrier API returns HTTP 429 for every quote.","expected":"RATE_LIMIT"}
+{"id":"dev-07","summary":"The canary is returning twice as many errors as the stable build.","expected":"BAD_RELEASE"}
+{"id":"dev-08","summary":"A missing env variable prevents the invoicing worker from starting.","expected":"CONFIG_DRIFT"}
+{"id":"dev-09","summary":"Staff requested training on incident management.","expected":"REVIEW"}
+{"id":"dev-10","summary":"The reports page feels different. There are no measurements yet.","expected":"REVIEW"}

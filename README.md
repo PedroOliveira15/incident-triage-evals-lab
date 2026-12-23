@@ -1,0 +1,135 @@
+# Incident Triage & Evals Lab
+
+[![Java CI](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml)
+
+**When should an incident report go straight to a human?** This Java 21 and Spring Boot API recommends one of eight [operator runbooks](docs/runbooks.md) or returns `REVIEW`. The lab compares keyword rules with two local language models through Spring AI, using the same 40 synthetic incidents. The API suggests a checklist. It never runs a command or changes a system.
+
+## What the benchmark shows
+
+| Engine and predictions | Exact runbook | Correct deferral | Category macro-F1 | p95 latency |
+| --- | ---: | ---: | ---: | ---: |
+| [Keyword rules](docs/results/rules.json) | 17/32 | 7/8 | 0.637 | 0.334 ms |
+| [Qwen2.5 1.5B](docs/results/qwen2.5-1.5b.json) | 16/32 | 0/8 | 0.431 | 3.00 s |
+| [Qwen3 4B Instruct](docs/results/qwen3-4b.json) | 32/32 | 7/8 | 0.975 | 5.30 s |
+
+Qwen3 matched all 32 specific runbooks. The rules deferred 15 of those cases but answered in a fraction of a millisecond at p95. The smaller model suggested a runbook for every case, including all eight that needed more context.
+
+**One disagreement matters.** A [billing incident](src/main/resources/eval/holdout.jsonl#L15) reported both a gateway timeout and a database deadlock. Qwen3 chose `DB_LOCKS`. The rules returned `REVIEW`. Neither symptom had been isolated, so the operator still needed evidence to choose a direction.
+
+These are local CPU measurements on a small synthetic dataset. See the [evaluation method, model versions and error analysis](docs/evaluation.md).
+
+## 1. Get the project
+
+Install a [JDK 21](https://adoptium.net/temurin/releases/?version=21) and [Maven 3.9+](https://maven.apache.org/install.html). The baseline and automated tests run without an API key, Docker or a model download. The first build needs internet access for Maven dependencies.
+
+**With Git**, open a terminal or PowerShell and run each line.
+
+```sh
+git clone https://github.com/PedroOliveira15/incident-triage-evals-lab.git
+cd incident-triage-evals-lab
+```
+
+**With a ZIP**, [download the source](https://github.com/PedroOliveira15/incident-triage-evals-lab/archive/refs/heads/main.zip), extract it and open the `incident-triage-evals-lab-main` folder in a terminal.
+
+## 2. Build and run the evaluation
+
+Run these commands in the folder containing `pom.xml`. Check that both version commands report Java 21.
+
+```sh
+java -version
+mvn -version
+mvn -B -ntp clean verify
+java -jar target/triage-lab.jar eval
+```
+
+Look for `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
+
+## 3. Try the HTTP API
+
+Start the default rules engine in the first terminal. Wait for `Started IncidentLab`.
+
+```sh
+java -jar target/triage-lab.jar
+```
+
+In a second terminal, submit a synthetic incident. On **Windows PowerShell** run the following command.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8086/api/triage -ContentType 'application/json' -Body '{"summary":"Partner returned HTTP 429."}'
+```
+
+On **macOS or Linux** use curl.
+
+```sh
+curl -fsS http://127.0.0.1:8086/api/triage \
+  -H 'Content-Type: application/json' \
+  -d '{"summary":"Partner returned HTTP 429."}'
+```
+
+The API returns HTTP 200 with the following fields. PowerShell displays them as properties.
+
+```json
+{
+  "engine": "RULES",
+  "category": "DEPENDENCY",
+  "runbook": "RATE_LIMIT",
+  "reason": "SUGGESTED",
+  "humanReviewRequired": true
+}
+```
+
+Replace the summary with `The customer reports an issue.` to get `REVIEW` and `NEEDS_CONTEXT`. Press **Ctrl+C** in the first terminal to stop the API.
+
+## 4. Compare with a local model
+
+This step is optional. Install [Ollama](https://ollama.com/download) and start the app, or run `ollama serve` in a separate terminal if the server is not already running. The lab connects to `127.0.0.1:11434` by default. Check the connection with `ollama list`.
+
+Choose one of the following experiments. The development command warms up the model before the full run. CPU inference can take several minutes.
+
+**Qwen3 4B Instruct** (about 2.5 GB)
+
+```sh
+ollama pull qwen3:4b-instruct
+java -jar target/triage-lab.jar eval qwen3 --dev
+java -jar target/triage-lab.jar eval qwen3
+```
+
+**Qwen2.5 1.5B** (about 1 GB)
+
+```sh
+ollama pull qwen2.5:1.5b
+java -jar target/triage-lab.jar eval qwen25 --dev
+java -jar target/triage-lab.jar eval qwen25
+```
+
+Compare `target/holdout-qwen3.json` or `target/holdout-qwen25.json` with the baseline. To try the same HTTP request with Spring AI, stop the previous API and run `java -jar target/triage-lab.jar --triage.engine=QWEN3` or use `QWEN25`. Stop the API with **Ctrl+C**. To free model memory, use `ollama stop qwen3:4b-instruct` or `ollama stop qwen2.5:1.5b` for the model you ran.
+
+## Design and safety
+
+```mermaid
+flowchart LR
+    Input[Incident summary] --> Checks[Size and input checks]
+    Checks -->|Accepted| Router[Rules or local Spring AI]
+    Router --> Policy[Validate runbook ID]
+    Policy --> Result[Runbook or REVIEW]
+    Checks -->|Guarded| Review[REVIEW]
+    Result --> Operator[Human decision]
+    Review --> Operator
+```
+
+- **Input.** The [HTTP boundary](src/main/java/dev/pedro/triage/TriageController.java) accepts one UTF-8 JSON field, `summary`. A single line may contain up to 600 UTF-16 code units. The body limit is 4 KiB, including chunked requests. Extra fields, duplicate keys and trailing JSON are rejected.
+- **Privacy.** Use synthetic summaries. The [input guard](src/main/java/dev/pedro/triage/TriageService.java) defers recognized secrets, email patterns and common instruction overrides before model invocation. These checks are heuristic and can miss sensitive text. Reports store IDs, labels, reasons and timings.
+- **Model boundary.** The [adapter](src/main/java/dev/pedro/triage/OllamaRouter.java) separates system instructions from incident data, requests a JSON schema and validates the result against the local catalog. The model has no execution tools. Inference accepts one in-flight call per process, with a two-second connection timeout, a 30-second read timeout and no automatic retry.
+- **Evaluation.** Both the REST API and [benchmark](src/main/java/dev/pedro/triage/eval/Benchmark.java) use the same triage logic. Predictions use only the summary. The scorer reads the reference label separately. [CI](.github/workflows/ci.yml) tests the real Spring AI adapter against a local HTTP stub, checks the saved measurements, runs the baseline and smoke-tests the packaged API.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Maven uses a different JDK | Set `JAVA_HOME` to JDK 21, reopen the terminal and check `mvn -version`. |
+| Port 8086 is busy | Add `--server.port=8087` to the API command and use 8087 in the request. |
+| HTTP 400, 413 or 415 | Check the JSON shape, request size and `Content-Type: application/json`. |
+| `MODEL_UNAVAILABLE` | Check `ollama list`, the exact model tag and the local port. Set `$env:TRIAGE_OLLAMA_PORT='11439'` in PowerShell or `export TRIAGE_OLLAMA_PORT=11439` in Bash if your instance uses that port. |
+| `BUSY` or `INVALID_MODEL_OUTPUT` | Review the incident manually. Retry a busy request after the current inference finishes. An invalid answer failed the output contract. |
+
+The API binds to loopback by default and is intended for a single local user. Public deployment would require authentication, transport security, access controls and operational monitoring.

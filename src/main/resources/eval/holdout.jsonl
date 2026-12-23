@@ -1,0 +1,40 @@
+{"id":"holdout-01","summary":"Consumer lag on the receipts stream grew from 400 to 32000 records in fifteen minutes.","expected":"QUEUE_BACKLOG"}
+{"id":"holdout-02","summary":"HikariPool is full. Threads wait to borrow a JDBC connection while all slots are checked out.","expected":"DB_POOL"}
+{"id":"holdout-03","summary":"A merchant says checkout is broken. There is no error code or timing data.","expected":"REVIEW"}
+{"id":"holdout-04","summary":"HTTP 500s started after the rollout of build 381 and disappeared on the previous binary. The new build still fails.","expected":"BAD_RELEASE"}
+{"id":"holdout-05","summary":"The shipping provider responds with 429 and a Retry-After header during the morning batch.","expected":"RATE_LIMIT"}
+{"id":"holdout-06","summary":"PostgreSQL detects deadlocks when two workers update order items in opposite order.","expected":"DB_LOCKS"}
+{"id":"holdout-07","summary":"The address validation partner does not respond before our five second deadline.","expected":"UPSTREAM_TIMEOUT"}
+{"id":"holdout-08","summary":"An invalid invoice repeatedly fails decoding and has moved to the dead-letter queue.","expected":"DEAD_LETTER"}
+{"id":"holdout-09","summary":"The worker still points to the staging host after an environment setting was copied into production.","expected":"CONFIG_DRIFT"}
+{"id":"holdout-10","summary":"Yesterday's rate limit alarm is resolved. Fresh calls are all successful. Archive the note.","expected":"REVIEW"}
+{"id":"holdout-11","summary":"New transactions wait for a free database session. All forty JDBC leases are in use.","expected":"DB_POOL"}
+{"id":"holdout-12","summary":"Only pods serving the latest image crash during startup. The same traffic succeeds on the older image.","expected":"BAD_RELEASE"}
+{"id":"holdout-13","summary":"The tax service call fails with read timed out after 3 seconds on each request.","expected":"UPSTREAM_TIMEOUT"}
+{"id":"holdout-14","summary":"Orders arrive at 700 per second. Workers acknowledge only 80 per second and pending events keep accumulating.","expected":"QUEUE_BACKLOG"}
+{"id":"holdout-15","summary":"The billing gateway reports 504 while our database reports a deadlock. Both alerts are active and neither has been isolated.","expected":"REVIEW"}
+{"id":"holdout-16","summary":"The broker quarantined a delivery after the maximum number of attempts was reached.","expected":"DEAD_LETTER"}
+{"id":"holdout-17","summary":"A missing setting in the production profile prevents authentication from initializing.","expected":"CONFIG_DRIFT"}
+{"id":"holdout-18","summary":"One transaction holding a row lock has blocked every balance update for three minutes.","expected":"DB_LOCKS"}
+{"id":"holdout-19","summary":"The geocoding partner rejected the batch because we used all of our hourly allowance.","expected":"RATE_LIMIT"}
+{"id":"holdout-20","summary":"The team wants an estimate for adding a dark theme to the dashboard.","expected":"REVIEW"}
+{"id":"holdout-21","summary":"A regression in the new checkout build causes a null pointer error on every discount.","expected":"BAD_RELEASE"}
+{"id":"holdout-22","summary":"The import DLQ now holds 23 messages that failed validation during processing.","expected":"DEAD_LETTER"}
+{"id":"holdout-23","summary":"The login service emits too many connections as it tries to open additional database sessions.","expected":"DB_POOL"}
+{"id":"holdout-24","summary":"Several replicas use a different feature flag value. All replicas have the same binary.","expected":"CONFIG_DRIFT"}
+{"id":"holdout-25","summary":"Our SMS vendor says quota exceeded and asks us to wait until midnight.","expected":"RATE_LIMIT"}
+{"id":"holdout-26","summary":"The SSL certificate for the public website expires in twelve hours.","expected":"REVIEW"}
+{"id":"holdout-27","summary":"Tracking requests fail with HTTP 504 at the upstream courier service.","expected":"UPSTREAM_TIMEOUT"}
+{"id":"holdout-28","summary":"Writes cannot proceed until another database transaction releases the record it holds.","expected":"DB_LOCKS"}
+{"id":"holdout-29","summary":"The oldest message is 19 minutes old. There are thousands of unconsumed jobs.","expected":"QUEUE_BACKLOG"}
+{"id":"holdout-30","summary":"The on-call handover lists a database and an API. Nothing indicates which one failed.","expected":"REVIEW"}
+{"id":"holdout-31","summary":"The same three invalid events were parked in the failed-deliveries queue when the retry budget ran out.","expected":"DEAD_LETTER"}
+{"id":"holdout-32","summary":"The stream processor has fallen an hour behind the publisher and the gap is widening.","expected":"QUEUE_BACKLOG"}
+{"id":"holdout-33","summary":"A long running SQL transaction is blocking other writers on a shared table.","expected":"DB_LOCKS"}
+{"id":"holdout-34","summary":"The email partner throttles delivery after the first hundred requests per minute.","expected":"RATE_LIMIT"}
+{"id":"holdout-35","summary":"The service has the wrong endpoint in its configuration and resolves the sandbox address.","expected":"CONFIG_DRIFT"}
+{"id":"holdout-36","summary":"A single page request failed once. Logs are unavailable and the cause is unknown.","expected":"REVIEW"}
+{"id":"holdout-37","summary":"The connection pool has 24 active sessions, zero idle sessions and 130 waiting callers.","expected":"DB_POOL"}
+{"id":"holdout-38","summary":"All current crashes occur in version 2.6.1. Version 2.6.0 processes identical inputs successfully.","expected":"BAD_RELEASE"}
+{"id":"holdout-39","summary":"Calls to the external identity service take twelve seconds and hit our local deadline.","expected":"UPSTREAM_TIMEOUT"}
+{"id":"holdout-40","summary":"The customer support spreadsheet has two duplicate contact rows. Can someone clean them up?","expected":"REVIEW"}
