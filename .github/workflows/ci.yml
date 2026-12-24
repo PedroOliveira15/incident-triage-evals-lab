@@ -1,48 +1,56 @@
-name: Java CI
+name: Incident Triage CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    name: Java 21 integration tests and packaged API
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
+
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+
+      - name: Set up Temurin 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          verify-signature: true
           cache: maven
-      - name: Test HTTP, Spring AI contracts and scoring
-        run: mvn -B -ntp clean verify
-      - name: Run the packaged baseline on 40 held-out incidents
-        run: java -jar target/triage-lab.jar eval
-      - name: Exercise the default API from the packaged JAR
-        shell: bash
-        run: |
-          set -euo pipefail
-          java -jar target/triage-lab.jar > "$RUNNER_TEMP/triage.log" 2>&1 &
-          api_pid=$!
-          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
-          curl -fsS --retry-connrefused --retry 20 --retry-delay 1 --max-time 10 \
-            -H 'Content-Type: application/json' \
-            -d '{"summary":"Partner returned HTTP 429."}' \
-            http://127.0.0.1:8086/api/triage \
-            | jq -e '.engine == "RULES" and .runbook == "RATE_LIMIT" and .humanReviewRequired == true'
-      - name: Save predictions and test results
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+          cache-dependency-path: pom.xml
+          cache-jdk: false
+          cache-read-only: ${{ github.event_name != 'push' }}
+
+      - name: Run integration tests and package the API
+        run: mvn -B -ntp -C "-DfailIfNoTests=true" clean verify
+
+      - name: Verify the packaged rules baseline and HTTP API
+        run: pwsh -NoProfile -NonInteractive -File ./scripts/verify-package.ps1
+
+      - name: Save the synthetic evaluation and test summaries
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evaluation-and-tests
           path: |
             target/holdout-rules.json
             target/surefire-reports/*.txt
+          include-hidden-files: false
           if-no-files-found: error
           retention-days: 14

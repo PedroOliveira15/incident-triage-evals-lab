@@ -1,6 +1,6 @@
 # Incident Triage & Evals Lab
 
-[![Java CI](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml)
+[![Incident Triage CI](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml)
 
 **When should an incident report go straight to a human?** This Java 21 and Spring Boot API recommends one of eight [operator runbooks](docs/runbooks.md) or returns `REVIEW`. The lab compares keyword rules with two local language models through Spring AI, using the same 40 synthetic incidents. The API suggests a checklist. It never runs a command or changes a system.
 
@@ -38,11 +38,23 @@ Run these commands in the folder containing `pom.xml`. Check that both version c
 ```sh
 java -version
 mvn -version
-mvn -B -ntp clean verify
+mvn -B -ntp -C "-DfailIfNoTests=true" clean verify
 java -jar target/triage-lab.jar eval
 ```
 
-Look for `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
+Expect **46 passing tests** and `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
+
+### Check the packaged JAR (optional)
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes and pull requests to `main`. You can also run it manually. The build fails if Maven finds no tests. After the build, use **PowerShell 7.4 or later** to repeat the package check.
+
+```sh
+pwsh -NoProfile -NonInteractive -File ./scripts/verify-package.ps1
+```
+
+The [script](scripts/verify-package.ps1) compares all 40 predictions and the scores with the [published rules baseline](docs/results/rules.json), excluding timings. It starts the API on a random loopback port and checks a rate limit, an ambiguous incident, and an input containing a synthetic email address. Each response must require human review.
+
+Expect `PASS` for the baseline and the three HTTP checks. CI uses a local stub for the Spring AI adapter tests. It does not download or run Qwen. On `main`, the [workflow runs](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml) retain the synthetic predictions and Maven test summaries for 14 days.
 
 ## 3. Try the HTTP API
 
@@ -120,7 +132,7 @@ flowchart LR
 - **Input.** The [HTTP boundary](src/main/java/dev/pedro/triage/TriageController.java) accepts one UTF-8 JSON field, `summary`. A single line may contain up to 600 UTF-16 code units. The body limit is 4 KiB, including chunked requests. Extra fields, duplicate keys and trailing JSON are rejected.
 - **Privacy.** Use synthetic summaries. The [input guard](src/main/java/dev/pedro/triage/TriageService.java) defers recognized secrets, email patterns and common instruction overrides before model invocation. These checks are heuristic and can miss sensitive text. Reports store IDs, labels, reasons and timings.
 - **Model boundary.** The [adapter](src/main/java/dev/pedro/triage/OllamaRouter.java) separates system instructions from incident data, requests a JSON schema and validates the result against the local catalog. The model has no execution tools. Inference accepts one in-flight call per process, with a two-second connection timeout, a 30-second read timeout and no automatic retry.
-- **Evaluation.** Both the REST API and [benchmark](src/main/java/dev/pedro/triage/eval/Benchmark.java) use the same triage logic. Predictions use only the summary. The scorer reads the reference label separately. [CI](.github/workflows/ci.yml) tests the real Spring AI adapter against a local HTTP stub, checks the saved measurements, runs the baseline and smoke-tests the packaged API.
+- **Evaluation.** Both the REST API and [benchmark](src/main/java/dev/pedro/triage/eval/Benchmark.java) use the same triage logic. Predictions use only the summary. The scorer reads the reference label separately. [PublishedResultsTest](src/test/java/dev/pedro/triage/eval/PublishedResultsTest.java) recomputes the metrics for all three saved reports and checks the case IDs and reference labels.
 
 ## Troubleshooting
 
