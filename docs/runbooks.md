@@ -13,6 +13,12 @@ A route is a starting point for a human reviewer. Confirm the affected service, 
 | `BAD_RELEASE` | Compare error rates between versions over the same time window and traffic cohort. | Failures confined to one environment with the same build suggest configuration drift. |
 | `CONFIG_DRIFT` | Compare configuration versions, required key presence and environment references across replicas. Avoid recording values. | A failure that consistently follows one binary across environments suggests a release issue. |
 
+## QUEUE_BACKLOG on the input topic
+
+The [partition policy](partitions/README.md) identifies a lack of commit progress during active input. Check each affected partition against a healthy one. Compare the last three end and committed positions, the most recent business effects and normal batch duration. Confirm whether a member left or the group is rebalancing. Verify that the offset source is fresh. A recovering consumer can resume commits before the queue drains.
+
+A single idle, missing or inconsistent series cannot establish a stall. In the local exercise, verify zero final lag and one effect per ID before closing the incident. No suggestion authorizes replay, offset reset, a timeout change or automatic scaling.
+
 ## REVIEW
 
 Ask for an affected component, a time window, the current symptom and one independent observation. Guarded input should be rewritten as a synthetic summary. For a busy or unavailable local model, check the model process and retry only when it is ready. A model failure describes the availability of the classifier.

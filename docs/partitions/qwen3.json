@@ -1,0 +1,92 @@
+{
+  "mode" : "CAPTURE_REPLAY",
+  "implementation" : "qwen3:4b-instruct",
+  "inputSha256" : "70415b2df8029b8b59c266e59882e27de35b1efbe676d1af637d4bd9e27c736e",
+  "engineCalls" : 2,
+  "failedCalls" : 0,
+  "predictions" : [ {
+    "window" : 1,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "partitions" : [ ],
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 2,
+    "decision" : {
+      "runbook" : "QUEUE_BACKLOG",
+      "reason" : "SUGGESTED",
+      "signal" : "PARTITION_STALL",
+      "partitions" : [ 0, 1 ],
+      "routed" : true,
+      "engineRunbook" : "QUEUE_BACKLOG",
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : 7599839
+  }, {
+    "window" : 3,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "partitions" : [ ],
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 4,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "partitions" : [ ],
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 5,
+    "decision" : {
+      "runbook" : "QUEUE_BACKLOG",
+      "reason" : "SUGGESTED",
+      "signal" : "PARTITION_STALL",
+      "partitions" : [ 2, 3 ],
+      "routed" : true,
+      "engineRunbook" : "QUEUE_BACKLOG",
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : 6299994
+  }, {
+    "window" : 6,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "partitions" : [ ],
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 7,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "partitions" : [ ],
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  } ]
+}

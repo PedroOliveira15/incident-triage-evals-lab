@@ -18,7 +18,7 @@ jobs:
   verify:
     name: Java 21 integration tests and packaged API
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 27
 
     steps:
       - name: Check out source
@@ -46,13 +46,23 @@ jobs:
       - name: Verify all captured Prometheus decisions with the packaged rules engine
         run: pwsh -NoProfile -NonInteractive -File ./scripts/verify-metrics.ps1
 
+      - name: Verify the saved seven-window partition exercise with the packaged rules engine
+        run: pwsh -NoProfile -NonInteractive -File ./scripts/verify-partitions.ps1
+
       - name: Check out the reviewed network worker for a live contract test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: PedroOliveira15/ecs-kafka-enrichment-lab
-          ref: 119d87d65c4d476b6d837aa654c8e4f10277ac97
+          ref: 84a377a8135ea6ec07c3b56ee39000baf279f660
           persist-credentials: false
           path: target/worker
+
+      - name: Compare the exact captures and live recommendations across repositories
+        run: |
+          set -euo pipefail
+          for file in summary.json windows.json live-{1,2}{,-qwen3}.json; do
+            cmp "docs/partitions/$file" "target/worker/docs/partitions/$file"
+          done
 
       - name: Build the pinned producer and its test fixtures
         run: mvn -f target/worker/pom.xml -B -ntp -C -DskipTests package
@@ -65,6 +75,18 @@ jobs:
           pwsh -NoProfile -NonInteractive -File ./target/worker/scripts/verify.ps1 -SkipBuild -Monitoring Check -TriageJar ./target/triage-lab.jar
           pwsh -NoProfile -NonInteractive -File ./scripts/verify-metrics.ps1 -Capture ./target/worker/target/triage-windows.json
 
+      - name: Independently identify the stalled partitions and replay a fresh control and crash
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          pwsh -NoProfile -NonInteractive -File ./target/worker/scripts/partitions.ps1 -Worker worker-b -SkipPause -SkipBuild -TriageJar ./target/triage-lab.jar
+          $verified = @(Get-ChildItem -LiteralPath ./target/worker/target -Directory -Filter 'partitions-*' |
+              Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'results.json') })
+          if ($verified.Count -ne 1) { throw 'Expected one complete two-worker observation.' }
+          pwsh -NoProfile -NonInteractive -File ./scripts/verify-partitions.ps1 -Capture (Join-Path $verified[0].FullName 'windows.json')
+
       - name: Save the synthetic evaluation and test summaries
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -73,6 +95,10 @@ jobs:
           path: |
             target/holdout-rules.json
             target/metrics-rules.json
+            target/partitions-rules.json
+            target/worker/target/partitions-*/live-1-rules.json
+            target/worker/target/partitions-*/windows.json
+            target/worker/target/partitions-*/summary.json
             target/worker/target/observation-rules.json
             target/worker/target/triage-windows.json
             target/surefire-reports/*.txt

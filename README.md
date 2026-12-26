@@ -4,6 +4,14 @@
 
 **When should an incident report go straight to a human?** This Java 21 and Spring Boot API recommends one of eight [operator runbooks](docs/runbooks.md) or returns `REVIEW`. The lab compares keyword rules with two local language models through Spring AI, using the same 40 synthetic incidents. The API suggests a checklist. It never runs a command or changes a system.
 
+## Which Kafka partitions need attention?
+
+**Two live incidents, one call each.** When a Kotlin worker exited during continuous traffic, an independent observer detected P0 and P1. The other exit affected P2 and P3. Java verified the offsets before Spring AI sent a fixed symptom to local Qwen3. Both suggestions were `QUEUE_BACKLOG`. The model saw no Kafka messages or partition numbers.
+
+On [seven saved windows](docs/partitions/windows.json), Java bypassed inference for both controls, both recoveries and a three-second pause. Rules and Qwen3 agreed on the two eligible windows. The measured detection times belong to Prometheus. The engine only suggests a checklist.
+
+[Read the partition study](docs/partitions/README.md) · [Guia em português](docs/partitions/README.pt-BR.md) · [Run the replay](#replay-the-partition-study) · [View the Kafka measurements](https://github.com/PedroOliveira15/ecs-kafka-enrichment-lab/tree/main/docs/partitions)
+
 ## From Prometheus to a runbook
 
 [Engineering notes and results](docs/telemetry/README.md) · [Passo a passo em português](docs/telemetry/README.pt-BR.md) · [Kotlin worker](https://github.com/PedroOliveira15/ecs-kafka-enrichment-lab) · [Recorded Qwen3 decisions](docs/telemetry/qwen3.json)
@@ -50,7 +58,7 @@ mvn -B -ntp -C "-DfailIfNoTests=true" clean verify
 java -jar target/triage-lab.jar eval
 ```
 
-Expect **69 passing tests** and `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
+Expect **85 passing tests** and `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
 
 ### Check the packaged JAR (optional)
 
@@ -63,6 +71,16 @@ pwsh -NoProfile -NonInteractive -File ./scripts/verify-package.ps1
 The [script](scripts/verify-package.ps1) compares all 40 predictions and the scores with the [published rules baseline](docs/results/rules.json), excluding timings. It starts the API on a random loopback port and checks a rate limit, an ambiguous incident, and an input containing a synthetic email address. Each response must require human review.
 
 Expect `PASS` for the baseline and the three HTTP checks. CI uses a local stub for the Spring AI adapter tests. It does not download or run Qwen. On `main`, the [workflow runs](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml) retain the synthetic predictions and Maven test summaries for 14 days.
+
+### Replay the partition study
+
+After building, use PowerShell 7.4+ from the repository root. This command requires neither a model nor Docker.
+
+```sh
+pwsh -NoProfile -File ./scripts/verify-partitions.ps1
+```
+
+Expect `7 windows | 2 calls | human review required`. Open `target/partitions-rules.json`. The [walkthrough](docs/partitions/README.md) shows how to run Qwen3, send a fresh window and compare the saved results. For v1 worker counters, use the separate replay below.
 
 ### Replay a Prometheus capture
 

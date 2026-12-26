@@ -17,6 +17,10 @@ public class IncidentLab {
             MetricsReplay.run(args);
             return;
         }
+        if (args.length > 0 && (args[0].equals("partitions") || args[0].equals("observe-partitions"))) {
+            PartitionReplay.run(args);
+            return;
+        }
         SpringApplication.run(IncidentLab.class, args);
     }
 
