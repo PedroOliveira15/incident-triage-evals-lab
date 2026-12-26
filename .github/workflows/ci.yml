@@ -18,7 +18,7 @@ jobs:
   verify:
     name: Java 21 integration tests and packaged API
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Check out source
@@ -43,6 +43,28 @@ jobs:
       - name: Verify the packaged rules baseline and HTTP API
         run: pwsh -NoProfile -NonInteractive -File ./scripts/verify-package.ps1
 
+      - name: Verify all captured Prometheus decisions with the packaged rules engine
+        run: pwsh -NoProfile -NonInteractive -File ./scripts/verify-metrics.ps1
+
+      - name: Check out the reviewed network worker for a live contract test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PedroOliveira15/ecs-kafka-enrichment-lab
+          ref: 119d87d65c4d476b6d837aa654c8e4f10277ac97
+          persist-credentials: false
+          path: target/worker
+
+      - name: Build the pinned producer and its test fixtures
+        run: mvn -f target/worker/pom.xml -B -ntp -C -DskipTests package
+
+      - name: Observe a live quarantine and replay all six fresh Prometheus windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          pwsh -NoProfile -NonInteractive -File ./target/worker/scripts/verify.ps1 -SkipBuild -Monitoring Check -TriageJar ./target/triage-lab.jar
+          pwsh -NoProfile -NonInteractive -File ./scripts/verify-metrics.ps1 -Capture ./target/worker/target/triage-windows.json
+
       - name: Save the synthetic evaluation and test summaries
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -50,6 +72,9 @@ jobs:
           name: evaluation-and-tests
           path: |
             target/holdout-rules.json
+            target/metrics-rules.json
+            target/worker/target/observation-rules.json
+            target/worker/target/triage-windows.json
             target/surefire-reports/*.txt
           include-hidden-files: false
           if-no-files-found: error

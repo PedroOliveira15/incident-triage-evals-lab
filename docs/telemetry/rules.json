@@ -1,0 +1,74 @@
+{
+  "mode" : "CAPTURE_REPLAY",
+  "implementation" : "rules-v1",
+  "inputSha256" : "53335136a051a65dcd5a44ba4910422e52dfc00540455a2b16524c1586f2f5c2",
+  "engineCalls" : 2,
+  "failedCalls" : 0,
+  "predictions" : [ {
+    "window" : 1,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 2,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "CONFIRMATION_FAILURE",
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 3,
+    "decision" : {
+      "runbook" : "DEAD_LETTER",
+      "reason" : "SUGGESTED",
+      "signal" : "QUARANTINE",
+      "routed" : true,
+      "engineRunbook" : "DEAD_LETTER",
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : 4626
+  }, {
+    "window" : 4,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "NO_SIGNAL",
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  }, {
+    "window" : 5,
+    "decision" : {
+      "runbook" : "UPSTREAM_TIMEOUT",
+      "reason" : "SUGGESTED",
+      "signal" : "DIRECTORY_TIMEOUT",
+      "routed" : true,
+      "engineRunbook" : "UPSTREAM_TIMEOUT",
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : 731
+  }, {
+    "window" : 6,
+    "decision" : {
+      "runbook" : "REVIEW",
+      "reason" : "NEEDS_CONTEXT",
+      "signal" : "CONFLICT",
+      "routed" : false,
+      "engineRunbook" : null,
+      "humanReviewRequired" : true
+    },
+    "assessmentMicros" : null
+  } ]
+}

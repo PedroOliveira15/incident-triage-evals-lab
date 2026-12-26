@@ -1,0 +1,1 @@
+{"mode":"LIVE","implementation":"qwen3:4b-instruct","inputSha256":"c93bca0cf59571ab9b75733f3b80f5137871fbc71cadcaceafdd340b70315e17","engineCalls":1,"failedCalls":0,"predictions":[{"window":1,"decision":{"runbook":"DEAD_LETTER","reason":"SUGGESTED","signal":"QUARANTINE","routed":true,"engineRunbook":"DEAD_LETTER","humanReviewRequired":true},"assessmentMicros":5123617}]}

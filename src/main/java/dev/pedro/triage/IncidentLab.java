@@ -13,6 +13,10 @@ public class IncidentLab {
             Benchmark.run(args);
             return;
         }
+        if (args.length > 0 && (args[0].equals("metrics") || args[0].equals("observe"))) {
+            MetricsReplay.run(args);
+            return;
+        }
         SpringApplication.run(IncidentLab.class, args);
     }
 

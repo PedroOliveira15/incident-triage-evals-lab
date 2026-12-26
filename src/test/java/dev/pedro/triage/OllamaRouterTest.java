@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -123,6 +124,46 @@ class OllamaRouterTest {
         assertThat(first.get(5, TimeUnit.SECONDS)).isEqualTo(Decision.suggest(Runbook.DB_POOL));
         assertThat(service.assess("A third incident")).isEqualTo(Decision.suggest(Runbook.DB_POOL));
         assertThat(calls.get()).isEqualTo(2);
+    }
+
+    @Test
+    void routesOnlyFreshAggregateFactsThroughSpringAiAndRejectsAContradictoryAnswer() {
+        var qwen = TriageService.create(TriageService.Engine.QWEN3, Integer.toString(server.getAddress().getPort()));
+        var triage = new MetricTriage(qwen);
+        var first = new MetricTriage.Sample(1_790_000_000L, true, true, 0, 0, 42, 0, 800, 0);
+        var previous = new MetricTriage.Sample(1_790_000_005L, true, true, 0, 0, 42, 0, 800, 0);
+        var parked = new MetricTriage.Sample(1_790_000_010L, true, true, 0, 0, 42, 0, 801, 0);
+        var samples = List.of(first, previous, parked);
+        output = "{\"runbook\":\"DEAD_LETTER\"}";
+
+        var stale = triage.assess(new MetricTriage.Window(1_790_000_021L, samples));
+        assertThat(stale.signal()).isEqualTo(MetricTriage.Signal.STALE);
+        assertThat(stale.routed()).isFalse();
+        assertThat(calls.get()).isZero();
+
+        var suggestion = triage.assess(new MetricTriage.Window(1_790_000_011L, samples));
+        assertThat(suggestion.runbook()).isEqualTo(Runbook.DEAD_LETTER);
+        assertThat(suggestion.humanReviewRequired()).isTrue();
+        assertThat(calls.get()).isOne();
+        var request = JSON.readTree(requestBody);
+        assertThat(request.get("model").asString()).isEqualTo(TriageService.Engine.QWEN3.implementation());
+        assertThat(request.get("messages").size()).isEqualTo(2);
+        assertThat(request.at("/messages/1/role").asString()).isEqualTo("user");
+        // An exact allowlist excludes scrape times, raw totals, IDs, metric labels, URLs and runbook IDs.
+        assertThat(request.at("/messages/1/content").asString()).isEqualTo(
+                "The worker quarantined network readings. The number of dead-letter pointers sent"
+                        + " over the last 5s increased by +1_events.");
+
+        var timeout = new MetricTriage.Sample(1_790_000_010L, true, true, 0, 0, 43, 1, 800, 0);
+        var conflict = triage.assess(new MetricTriage.Window(1_790_000_011L, List.of(first, previous, timeout)));
+        assertThat(calls.get()).isEqualTo(2);
+        assertThat(conflict.runbook()).isEqualTo(Runbook.REVIEW);
+        assertThat(conflict.signal()).isEqualTo(MetricTriage.Signal.DISAGREEMENT);
+        assertThat(conflict.engineRunbook()).isEqualTo(Runbook.DEAD_LETTER);
+        assertThat(conflict.humanReviewRequired()).isTrue();
+        assertThat(JSON.readTree(requestBody).at("/messages/1/content").asString()).isEqualTo(
+                "Device directory HTTP calls exceeded their connection or request deadline."
+                        + " Upstream timeout counter change over the last 5s was +1_events.");
     }
 
     private void respond(HttpExchange exchange) throws IOException {

@@ -4,7 +4,15 @@
 
 **When should an incident report go straight to a human?** This Java 21 and Spring Boot API recommends one of eight [operator runbooks](docs/runbooks.md) or returns `REVIEW`. The lab compares keyword rules with two local language models through Spring AI, using the same 40 synthetic incidents. The API suggests a checklist. It never runs a command or changes a system.
 
-## What the benchmark shows
+## From Prometheus to a runbook
+
+[Engineering notes and results](docs/telemetry/README.md) · [Passo a passo em português](docs/telemetry/README.pt-BR.md) · [Kotlin worker](https://github.com/PedroOliveira15/ecs-kafka-enrichment-lab) · [Recorded Qwen3 decisions](docs/telemetry/qwen3.json)
+
+**Six windows, two model calls, four deferrals before inference.** A local Kafka worker exposed real Prometheus metrics during a synthetic incident. The policy sent an isolated quarantine increase and a directory timeout to Qwen3 through Spring AI. It deferred on quiet windows, a failed SQL confirmation and overlapping signals. The local rules reached the same decisions on this small exercise.
+
+A separate [live observation](docs/telemetry/live-qwen3.json) checked the host clock and suggested `DEAD_LETTER` in **5.124 s**. The same observation expires after ten seconds. Every suggestion requires a person to review it. The worker keeps processing without waiting for the model.
+
+## What the text benchmark shows
 
 | Engine and predictions | Exact runbook | Correct deferral | Category macro-F1 | p95 latency |
 | --- | ---: | ---: | ---: | ---: |
@@ -20,7 +28,7 @@ These are local CPU measurements on a small synthetic dataset. See the [evaluati
 
 ## 1. Get the project
 
-Install a [JDK 21](https://adoptium.net/temurin/releases/?version=21) and [Maven 3.9+](https://maven.apache.org/install.html). The baseline and automated tests run without an API key, Docker or a model download. The first build needs internet access for Maven dependencies.
+Install a [JDK 21](https://adoptium.net/temurin/releases/?version=21) and [Maven 3.9+](https://maven.apache.org/install.html). The Maven tests and archived replay run without an API key, Docker or a model download. The live worker exercise uses Docker. The first build needs internet access for Maven dependencies.
 
 **With Git**, open a terminal or PowerShell and run each line.
 
@@ -42,7 +50,7 @@ mvn -B -ntp -C "-DfailIfNoTests=true" clean verify
 java -jar target/triage-lab.jar eval
 ```
 
-Expect **46 passing tests** and `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
+Expect **69 passing tests** and `BUILD SUCCESS`, then `cases=40`, `failedCalls=0` and `exactRunbooks=17`. Open `target/holdout-rules.json` to inspect each expected label, recommendation and latency. Use `eval --dev` for a quick run on ten development cases. The CLI exits after writing the report.
 
 ### Check the packaged JAR (optional)
 
@@ -55,6 +63,18 @@ pwsh -NoProfile -NonInteractive -File ./scripts/verify-package.ps1
 The [script](scripts/verify-package.ps1) compares all 40 predictions and the scores with the [published rules baseline](docs/results/rules.json), excluding timings. It starts the API on a random loopback port and checks a rate limit, an ambiguous incident, and an input containing a synthetic email address. Each response must require human review.
 
 Expect `PASS` for the baseline and the three HTTP checks. CI uses a local stub for the Spring AI adapter tests. It does not download or run Qwen. On `main`, the [workflow runs](https://github.com/PedroOliveira15/incident-triage-evals-lab/actions/workflows/ci.yml) retain the synthetic predictions and Maven test summaries for 14 days.
+
+### Replay a Prometheus capture
+
+After the build, use PowerShell 7.4+ to replay the [saved windows](docs/telemetry/windows.json). This works without Docker or a model.
+
+```sh
+pwsh -NoProfile -NonInteractive -File ./scripts/verify-metrics.ps1
+```
+
+Expect `6 windows | 2 engine calls | 4 guarded | human review required`. Inspect `target/metrics-rules.json`. To run Qwen3, start Ollama, pull the model as described in section 4 and add `-Engine qwen3`. The [live walkthrough](docs/telemetry/README.md#capture-a-new-incident) starts the network worker, produces a new capture and runs a real-time observation.
+
+CI also builds the pinned worker, checks the live input and replays its new Prometheus windows with rules. It checks the committed local Qwen3 evidence independently of the model adapter stub.
 
 ## 3. Try the HTTP API
 
